@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>С Новым годом 🎄</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#070b1c}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+h1,h2{position:fixed;left:0;right:0;margin:0;text-align:center;color:#ffe9b0}
+h1{top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px) + 16px);font:300 18px system-ui,sans-serif}
+h2{top:67%;font:italic 700 34px Georgia,serif;text-shadow:0 0 12px #ffb340,0 0 30px #ff6a00;animation:glow 1.5s ease-in-out infinite alternate}
+@keyframes glow{to{text-shadow:0 0 20px #ffd76a,0 0 45px #ff2d55}}
+#win{position:fixed;left:8px;right:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 8px);height:21%;overflow:hidden;background:#0c0f1eee;border:1px solid #ffffff18;border-radius:12px;font:11px/1.7 ui-monospace,Menlo,monospace;color:#c9c3cc}
+#bar{display:flex;justify-content:space-between;padding:6px 12px;color:#7d7f95;border-bottom:1px solid #ffffff10}
+#bar button{background:none;border:0;color:inherit;font-size:16px}
+#code{margin:0;padding:6px 12px;font:inherit;color:#9fd6a8}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas><canvas id="c"></canvas>
+<h1>для тебя:</h1>
+<h2>С Новым годом!</h2>
+<div id="win"><div id="bar"><span>● ● ●&nbsp; newyear.py</span><button aria-label="Закрыть" onclick="document.getElementById('win').remove()">×</button></div><pre id="code"></pre></div>
+<script>
+const tg = window.Telegram?.WebApp;
+tg?.ready(); tg?.expand(); tg?.disableVerticalSwipes?.();
+const CODE = `tree = Tree(height=2027)
+tree.decorate(balls=34, garland=True)
+star = tree.top(Star("gold"))
+
+while holiday:
+    sky.launch(Firework())
+    snow.fall()
+    print("С Новым годом!")`;
+
+const sky = document.getElementById('sky').getContext('2d'), g = document.getElementById('c').getContext('2d');
+let W, H;
+function resize() {
+  const d = Math.min(devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight;
+  for (const x of [sky, g]) { x.canvas.width = W*d; x.canvas.height = H*d; x.setTransform(d, 0, 0, d, 0, 0); }
+}
+addEventListener('resize', resize); resize();
+
+const rnd = Math.random, WORD = [...'сновымгодом*'], COLORS = ['#ff3b5c', '#ffd23f', '#3bd1ff', '#ff7ae0', '#ff8a1f'];
+const radius = h => (.12 + .88*h) * (.62 + .38*((h*5) % 1));
+const tree = Array.from({length: 6000}, () => { const h = Math.sqrt(rnd())*.999; return {h, a: rnd()*6.283, r: radius(h)*(.8 + rnd()*.2)}; });
+const balls = Array.from({length: 34}, (_, i) => { const h = .15 + rnd()*.82; return {h, a: rnd()*6.283, r: radius(h), c: COLORS[i % 5]}; });
+const lights = Array.from({length: 150}, (_, i) => { const h = .06 + .93*i/150; return {h, a: h*38, r: radius(h)}; });
+const snow = Array.from({length: 90}, () => ({x: rnd(), y: rnd(), s: .6 + rnd()*1.6}));
+let rockets = [], sparks = [], next = 0, start, last;
+
+function dot(ctx, x, y, r, color, blur = 0) {
+  ctx.fillStyle = ctx.shadowColor = color; ctx.shadowBlur = blur;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill(); ctx.shadowBlur = 0;
+}
+
+function fireworks(sec, dt) {
+  sky.globalCompositeOperation = 'destination-out';
+  sky.fillStyle = 'rgba(0,0,0,.18)'; sky.fillRect(0, 0, W, H);
+  sky.globalCompositeOperation = 'lighter';
+  if (sec > next) {
+    next = sec + .4 + rnd()*.7;
+    rockets.push({x: W*(.1 + rnd()*.8), y: H*.65, end: H*(.08 + rnd()*.3), hue: rnd()*360});
+  }
+  for (const r of rockets) {
+    r.y -= H*.7*dt; dot(sky, r.x, r.y, 1.5, '#ffe9b0');
+    if (r.y <= r.end) for (let i = 0; i < 70; i++) {
+      const a = rnd()*6.283, v = 30 + rnd()*120;
+      sparks.push({x: r.x, y: r.y, vx: Math.cos(a)*v, vy: Math.sin(a)*v, life: 1, hue: r.hue});
+    }
+  }
+  rockets = rockets.filter(r => r.y > r.end);
+  for (const p of sparks) {
+    p.x += p.vx*dt; p.y += p.vy*dt; p.vy += 50*dt; p.vx *= .98; p.vy *= .98; p.life -= .7*dt;
+    if (p.life > 0) dot(sky, p.x, p.y, 1.8, `hsla(${p.hue},100%,65%,${p.life})`);
+  }
+  sparks = sparks.filter(p => p.life > 0);
+}
+
+function frame(now) {
+  start ??= now; last ??= now;
+  const sec = (now - start)/1000, dt = Math.min(.05, (now - last)/1000); last = now;
+  fireworks(sec, dt);
+  g.clearRect(0, 0, W, H);
+
+  const half = Math.min(W*.4, H*.2), top = H*.14, height = H*.46, grow = Math.min(1, sec/3.5);
+  const place = p => { const a = p.a + sec*.5; return {x: W/2 + Math.cos(a)*p.r*half, y: top + p.h*height, z: Math.sin(a), side: Math.cos(a)}; };
+  const visible = p => 1 - p.h <= grow;
+
+  g.fillStyle = '#6b3f22'; g.fillRect(W/2 - half*.11, top + height, half*.22, H*.035);
+
+  const cells = new Map();
+  for (const p of tree) {
+    if (!visible(p)) continue;
+    const q = place(p), col = Math.round(q.x/5), row = Math.round(q.y/7);
+    const key = row*1000 + col, old = cells.get(key), depth = q.z*p.r;
+    if (!old || depth > old.depth) cells.set(key, {col, row, depth, q});
+  }
+  g.font = 'bold 8px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const {col, row, q} of cells.values()) {
+    const light = 18 + 11*(q.z + 1) + 6*(1 - q.side);
+    g.fillStyle = `hsl(145,70%,${light*.6}%)`; g.fillRect(col*5 - 2.5, row*7 - 3.5, 5, 7);
+    g.fillStyle = `hsl(135,70%,${light + 10}%)`; g.fillText(WORD[Math.abs(col + row*3) % WORD.length], col*5, row*7);
+  }
+
+  lights.forEach((p, i) => {
+    const q = place(p);
+    if (visible(p) && q.z > 0) { g.globalAlpha = .6 + .4*Math.sin(sec*5 + i); dot(g, q.x, q.y, 2, COLORS[i % 5], 8); }
+  });
+  g.globalAlpha = 1;
+  for (const p of balls) {
+    const q = place(p);
+    if (visible(p) && q.z > 0) { dot(g, q.x, q.y, 5.5, p.c, 7); dot(g, q.x - 1.8, q.y - 1.8, 1.4, '#fff'); }
+  }
+  if (grow === 1) {
+    g.font = `${34 + 3*Math.sin(sec*4)}px serif`; g.fillStyle = '#ffd23f'; g.shadowColor = '#ffb300'; g.shadowBlur = 22;
+    g.fillText('★', W/2, top - 6); g.shadowBlur = 0;
+  }
+  g.globalAlpha = .8;
+  for (const s of snow) dot(g, s.x*W + Math.sin(sec + s.s*5)*12, ((s.y + sec*s.s*.025) % 1)*H, s.s, '#fff');
+  g.globalAlpha = 1;
+
+  const box = document.getElementById('code');
+  if (box) box.textContent = CODE.slice(0, Math.floor(sec*22));
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
