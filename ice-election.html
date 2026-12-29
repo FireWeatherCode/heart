@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>тебе привет 👋</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+html,body{margin:0;height:100%;background:#1b1420;color:#fff;font:600 22px system-ui,sans-serif}
+body{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px}
+video{width:min(92vw,62vh);aspect-ratio:218/222;border-radius:22px;box-shadow:0 0 40px #8a4dff88}
+small{font-weight:400;font-size:14px;opacity:.7}
+</style>
+</head>
+<body>
+<div>тебе привет 👋</div>
+<video src="meme.mp4" autoplay loop muted playsinline></video>
+<small>нажми, чтобы включить звук 🔊</small>
+<script>
+const tg = window.Telegram?.WebApp;
+tg?.ready(); tg?.expand();
+const video = document.querySelector('video');
+document.addEventListener('click', () => {
+  video.muted = !video.muted;
+  video.play();
+  document.querySelector('small').textContent = video.muted ? 'нажми, чтобы включить звук 🔊' : 'нажми, чтобы выключить звук';
+});
+</script>
+</body>
+</html>
