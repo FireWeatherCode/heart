@@ -9,6 +9,14 @@
 const FIRST  = "Baby, watchin' it burn, send death to isolation";
 const SECOND = "Oh, watchin' it burn, ain't got no hesitation";
 const SWITCH = 3.3;
+  addEventListener('DOMContentLoaded', () => {
+  const box = document.getElementById('text');
+  new MutationObserver(() => {
+    if (box.firstElementChild) return;
+    const m = box.textContent.match(/^(.*?burn,?)(.*)$/i);
+    if (m) box.innerHTML = `<span><span style="color:#ffd23f">${m[1]}</span><span style="color:#b06bff">${m[2]}</span></span>`;
+  }).observe(box, {childList: true});
+});
 </script>
 <style>
 html,body{margin:0;height:100%;overflow:hidden;background:#1b1420;color:#fff;font:600 22px system-ui,sans-serif}
