@@ -9,6 +9,11 @@
 const FIRST  = "Baby, watchin' it burn, send death to isolation";
 const SECOND = "Oh, watchin' it burn, ain't got no hesitation";
 const SWITCH = 3.3;
+  addEventListener('load', () => {
+  const video = document.querySelector('video');
+  const button = document.querySelector('button');
+  video.play().then(() => button.style.visibility = 'hidden').catch(() => {});
+});
   addEventListener('DOMContentLoaded', () => {
   const box = document.getElementById('text');
   new MutationObserver(() => {
